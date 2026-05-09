@@ -1,0 +1,43 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Exchange Server verbinden",
+        "description": "Verbinde dich mit deinem Exchange Server",
+        "data": {
+          "server": "Exchange Server URL (z.B. mail.firma.at)",
+          "username": "Benutzername (E-Mail oder DOMAIN\\user)",
+          "password": "Passwort",
+          "verify_ssl": "SSL-Zertifikat überprüfen",
+          "auth_type": "Authentifizierungstyp"
+        }
+      },
+      "calendars": {
+        "title": "Kalender auswählen",
+        "description": "Wähle die Kalender aus, die synchronisiert werden sollen",
+        "data": {
+          "calendars": "Kalender"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zum Exchange Server fehlgeschlagen",
+      "invalid_auth": "Ungültige Anmeldedaten",
+      "no_calendars": "Keine Kalender gefunden",
+      "unknown": "Unbekannter Fehler"
+    },
+    "abort": {
+      "already_configured": "Exchange Server bereits konfiguriert"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Exchange Kalender Einstellungen",
+        "data": {
+          "scan_interval": "Synchronisationsintervall (Minuten)"
+        }
+      }
+    }
+  }
+}

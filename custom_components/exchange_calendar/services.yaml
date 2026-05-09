@@ -1,0 +1,66 @@
+create_event:
+  name: Termin erstellen
+  description: Erstellt einen neuen Termin im Exchange Kalender
+  fields:
+    config_entry_id:
+      name: Konfiguration
+      description: ID der Exchange Konfiguration (optional wenn nur eine vorhanden)
+      selector:
+        text:
+    calendar_id:
+      name: Kalender ID
+      description: ID des Kalenders (default = Hauptkalender)
+      default: "default"
+      selector:
+        text:
+    subject:
+      name: Betreff
+      description: Titel/Betreff des Termins
+      required: true
+      selector:
+        text:
+    start:
+      name: Startzeit
+      description: Startzeit des Termins
+      required: true
+      selector:
+        datetime:
+    end:
+      name: Endzeit
+      description: Endzeit des Termins
+      required: true
+      selector:
+        datetime:
+    description:
+      name: Beschreibung
+      description: Beschreibung/Notizen zum Termin
+      selector:
+        text:
+          multiline: true
+    location:
+      name: Ort
+      description: Ort des Termins
+      selector:
+        text:
+    all_day:
+      name: Ganztägig
+      description: Ganztägiger Termin
+      default: false
+      selector:
+        boolean:
+
+delete_event:
+  name: Termin löschen
+  description: Löscht einen Termin aus dem Exchange Kalender
+  fields:
+    config_entry_id:
+      name: Konfiguration
+      description: ID der Exchange Konfiguration (optional)
+      selector:
+        text:
+    event_id:
+      name: Termin ID
+      description: ID des zu löschenden Termins
+      required: true
+      selector:
+        text:

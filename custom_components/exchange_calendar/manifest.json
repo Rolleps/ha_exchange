@@ -1,0 +1,11 @@
+{
+  "domain": "exchange_calendar",
+  "name": "Exchange Calendar",
+  "version": "1.0.0",
+  "documentation": "https://github.com/",
+  "requirements": ["exchangelib>=5.0.0"],
+  "config_flow": true,
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "codeowners": []
+}
