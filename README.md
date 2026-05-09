@@ -1,43 +1,50 @@
-# Exchange Calendar Integration für Home Assistant
+# Exchange Calendar Integration for Home Assistant
 
-Verbindet Home Assistant mit einem lokalen Microsoft Exchange Server (2019 / SE).
+Connects Home Assistant to a Microsoft Exchange Server (2019 / SE / Online).
 
 ## Features
-- 🔐 Wizard-basierte Einrichtung (kein YAML nötig)
-- 📅 Mehrere Kalender auswählbar
-- ➕ Termine erstellen direkt aus HA
-- 🗑️ Termine löschen direkt aus HA
-- 🔄 Automatische Synchronisation (konfigurierbar)
-- 🔒 NTLM & Basic Auth Unterstützung
-- ⚠️ SSL-Zertifikat Überprüfung optional deaktivierbar
+- Wizard-based setup (no YAML required)
+- Multiple calendars selectable
+- Create events directly from HA
+- Delete events directly from HA
+- Automatic sync (configurable interval)
+- NTLM & Basic Auth support
+- Optional SSL certificate verification bypass
+- Calendars can be added or removed at any time via the settings UI
 
 ## Installation
 
-### Schritt 1: Dateien kopieren
+### Step 1: Copy files
 ```bash
 sudo bash install.sh
 ```
 
-### Schritt 2: HA neu starten
+### Step 2: Restart HA
 ```bash
 docker restart homeassistant
 ```
 
-### Schritt 3: Integration hinzufügen
-Einstellungen → Geräte & Dienste → **+ Integration hinzufügen** → **Exchange Calendar**
+### Step 3: Add integration
+Settings → Devices & Services → **+ Add Integration** → **Exchange Calendar**
 
-## Wizard
+## Setup Wizard
 
-**Schritt 1 - Server verbinden:**
-- `Exchange Server URL`: Nur der Hostname, z.B. `mail.firma.at` (kein https://)
-- `Benutzername`: E-Mail (`user@firma.at`) oder Domain-Format (`FIRMA\user`)
-- `Passwort`: Dein Exchange Passwort (wird sicher in HA gespeichert)
-- `Authentifizierungstyp`: NTLM (Standard) oder Basic
-- `SSL überprüfen`: Deaktivieren wenn self-signed Zertifikat
+**Step 1 – Connect server:**
+- `Exchange Server URL`: Hostname only, e.g. `mail.company.com` (no https://)
+- `Username`: E-mail (`user@company.com`) or domain format (`COMPANY\user`)
+- `Password`: Your Exchange password (stored securely in HA)
+- `Verify SSL`: Disable if using a self-signed certificate
 
-**Schritt 2 - Kalender auswählen:**
-- Alle verfügbaren Kalender werden angezeigt
-- Mehrfachauswahl möglich
+**Step 2 – Select calendars:**
+- All available calendars are listed
+- Multiple selection supported
+
+## Configuration
+
+After setup, click the **Configure** button on the integration card to change:
+- **Calendars** — add or remove calendars without reinstalling
+- **Sync interval** — 1 / 5 / 15 / 30 / 60 / 120 minutes (default: 15)
+- **Sync past events** — how far back events are fetched (1 week to 10 years)
 
 ## Services
 
@@ -49,8 +56,8 @@ data:
   subject: "Meeting"
   start: "2026-05-10 10:00:00"
   end: "2026-05-10 11:00:00"
-  description: "Wichtiges Meeting"
-  location: "Konferenzraum 1"
+  description: "Important meeting"
+  location: "Conference Room 1"
   all_day: false
 ```
 
@@ -61,21 +68,32 @@ data:
   event_id: "AAMkAGI..."
 ```
 
-## Dashboard Karte
+## Dashboard Card
 
 ```yaml
 type: calendar
 entities:
-  - calendar.kalender
+  - calendar.my_calendar
 initial_view: dayGridMonth
 ```
 
-## Synchronisationsintervall ändern
+## Diagnostic Attributes
 
-Einstellungen → Geräte & Dienste → Exchange Calendar → **Konfigurieren** → Intervall in Minuten
+Each calendar entity exposes:
+- `event_count` — number of events currently loaded
+- `sync_status` — `ok`, `error`, or `pending`
+- `last_sync` — timestamp of last successful sync
+- `sync_interval_minutes` — current sync interval
+- `sync_error` — last error message (if any)
 
-## Passwort-Sicherheit
+## Password Security
 
-Das Passwort wird im Home Assistant **Config Entry Storage** gespeichert, 
-welcher verschlüsselt auf dem Server abgelegt wird. Es wird niemals im Klartext 
-in Logs oder YAML-Dateien gespeichert.
+The password is stored in Home Assistant's **Config Entry Storage**, which is encrypted on the server. It is never written to logs or YAML files in plain text.
+
+## Known Warnings (harmless)
+
+The following log warnings come from the `exchangelib` library and do not affect functionality:
+```
+WARNING exchangelib.account: No time zone found with key local. Fallback to UTC
+WARNING py.warnings: Cannot convert value 'Customized Time Zone' on field '_start_timezone'
+```

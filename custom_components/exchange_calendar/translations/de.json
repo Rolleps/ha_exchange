@@ -8,8 +8,7 @@
           "server": "Exchange Server URL (z.B. mail.firma.at)",
           "username": "Benutzername (E-Mail oder DOMAIN\\user)",
           "password": "Passwort",
-          "verify_ssl": "SSL-Zertifikat überprüfen",
-          "auth_type": "Authentifizierungstyp"
+          "verify_ssl": "SSL-Zertifikat überprüfen"
         }
       },
       "calendars": {
@@ -35,7 +34,9 @@
       "init": {
         "title": "Exchange Kalender Einstellungen",
         "data": {
-          "scan_interval": "Synchronisationsintervall (Minuten)"
+          "calendars": "Kalender",
+          "scan_interval": "Synchronisationsintervall",
+          "sync_past_days": "Vergangenheit synchronisieren"
         }
       }
     }

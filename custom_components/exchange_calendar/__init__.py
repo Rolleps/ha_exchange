@@ -5,14 +5,15 @@ import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
-from homeassistant.exceptions import ConfigEntryNotReady
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
 from datetime import datetime
 
 from .const import (
     CONF_SCAN_INTERVAL,
+    CONF_SYNC_PAST_DAYS,
     DEFAULT_SCAN_INTERVAL,
+    DEFAULT_SYNC_PAST_DAYS,
     DOMAIN,
     PLATFORMS,
 )
@@ -23,19 +24,20 @@ _LOGGER = logging.getLogger(__name__)
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Exchange Calendar from a config entry."""
-    scan_interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+    scan_interval = int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
+    sync_past_days = int(entry.options.get(CONF_SYNC_PAST_DAYS, DEFAULT_SYNC_PAST_DAYS))
 
-    coordinator = ExchangeCalendarCoordinator(hass, entry, scan_interval)
-
-    try:
-        await coordinator.async_config_entry_first_refresh()
-    except Exception as err:
-        raise ConfigEntryNotReady(f"Cannot connect to Exchange: {err}") from err
+    coordinator = ExchangeCalendarCoordinator(hass, entry, scan_interval, sync_past_days)
+    coordinator.data = {}  # start with empty data, first sync runs in background
 
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN][entry.entry_id] = coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    entry.async_create_background_task(
+        hass, coordinator.async_request_refresh(), "exchange_calendar_first_refresh"
+    )
 
     # Register services
     async def handle_create_event(call: ServiceCall) -> None:

@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Exchange Server",
+        "description": "Connect to your Exchange server",
+        "data": {
+          "server": "Exchange Server URL (e.g. mail.company.com)",
+          "username": "Username (e-mail or DOMAIN\\user)",
+          "password": "Password",
+          "verify_ssl": "Verify SSL certificate"
+        }
+      },
+      "calendars": {
+        "title": "Select Calendars",
+        "description": "Select the calendars to synchronize",
+        "data": {
+          "calendars": "Calendars"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to Exchange server",
+      "invalid_auth": "Invalid credentials",
+      "no_calendars": "No calendars selected",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "Exchange server is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Exchange Calendar Settings",
+        "data": {
+          "calendars": "Calendars",
+          "scan_interval": "Sync interval",
+          "sync_past_days": "Sync past events"
+        }
+      }
+    }
+  }
+}

@@ -12,11 +12,11 @@ from homeassistant.components.calendar import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_CALENDARS, DOMAIN
+from .const import CONF_CALENDARS, CONF_CALENDAR_NAMES, DOMAIN
 from .coordinator import ExchangeCalendarCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -31,13 +31,11 @@ async def async_setup_entry(
     coordinator: ExchangeCalendarCoordinator = hass.data[DOMAIN][entry.entry_id]
 
     selected_calendars = entry.data.get(CONF_CALENDARS, ["default"])
+    calendar_names = entry.data.get(CONF_CALENDAR_NAMES, {})
 
     entities = []
     for cal_id in selected_calendars:
-        # Find calendar name
-        cal_name = cal_id
-        if cal_id == "default":
-            cal_name = "Kalender"
+        cal_name = calendar_names.get(cal_id) or ("Kalender" if cal_id == "default" else cal_id)
 
         entities.append(
             ExchangeCalendarEntity(
@@ -50,11 +48,18 @@ async def async_setup_entry(
 
     async_add_entities(entities, True)
 
+    # Remove entities for calendars that are no longer selected
+    entity_registry = er.async_get(hass)
+    current_unique_ids = {f"{entry.entry_id}_{cal_id}" for cal_id in selected_calendars}
+    for entity_entry in er.async_entries_for_config_entry(entity_registry, entry.entry_id):
+        if entity_entry.unique_id not in current_unique_ids:
+            entity_registry.async_remove(entity_entry.entity_id)
+
 
 class ExchangeCalendarEntity(CoordinatorEntity, CalendarEntity):
     """Representation of an Exchange Calendar."""
 
-    _attr_has_entity_name = True
+    _attr_has_entity_name = False
     _attr_supported_features = (
         CalendarEntityFeature.CREATE_EVENT | CalendarEntityFeature.DELETE_EVENT
     )
@@ -73,16 +78,6 @@ class ExchangeCalendarEntity(CoordinatorEntity, CalendarEntity):
         self._calendar_name = calendar_name
         self._attr_unique_id = f"{entry.entry_id}_{calendar_id}"
         self._attr_name = calendar_name
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        """Return device info."""
-        return DeviceInfo(
-            identifiers={(DOMAIN, self._entry.entry_id)},
-            name=f"Exchange ({self._entry.data.get('server', 'Exchange')})",
-            manufacturer="Microsoft",
-            model="Exchange Server",
-        )
 
     @property
     def event(self) -> CalendarEvent | None:
@@ -126,6 +121,24 @@ class ExchangeCalendarEntity(CoordinatorEntity, CalendarEntity):
             location=event.get("location", ""),
             uid=event.get("uid", ""),
         )
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        """Return diagnostic attributes."""
+        events = (self.coordinator.data or {}).get(self._calendar_id, [])
+        coordinator = self.coordinator
+        attrs = {
+            "event_count": len(events),
+            "sync_interval_minutes": coordinator.scan_interval_minutes,
+        }
+        if coordinator.last_sync:
+            attrs["last_sync"] = coordinator.last_sync.isoformat()
+        if coordinator.last_sync_error:
+            attrs["sync_error"] = coordinator.last_sync_error
+            attrs["sync_status"] = "error"
+        else:
+            attrs["sync_status"] = "ok" if coordinator.last_sync else "pending"
+        return attrs
 
     async def async_get_events(
         self,
@@ -187,7 +200,7 @@ class ExchangeCalendarEntity(CoordinatorEntity, CalendarEntity):
             location,
             all_day,
         )
-        await self.coordinator.async_refresh()
+        self.hass.async_create_task(self.coordinator.async_refresh())
 
     async def async_delete_event(
         self,
@@ -200,4 +213,6 @@ class ExchangeCalendarEntity(CoordinatorEntity, CalendarEntity):
             self.coordinator.delete_event,
             uid,
         )
-        await self.coordinator.async_refresh()
+        self.coordinator.remove_event_from_cache(uid)
+        self.coordinator.async_update_listeners()
+        self.hass.async_create_task(self.coordinator.async_refresh())

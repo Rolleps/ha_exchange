@@ -2,40 +2,41 @@
   "config": {
     "step": {
       "user": {
-        "title": "Exchange Server verbinden",
-        "description": "Verbinde dich mit deinem Exchange Server",
+        "title": "Connect Exchange Server",
+        "description": "Connect to your Exchange server",
         "data": {
-          "server": "Exchange Server URL (z.B. mail.firma.at)",
-          "username": "Benutzername (E-Mail oder DOMAIN\\user)",
-          "password": "Passwort",
-          "verify_ssl": "SSL-Zertifikat überprüfen",
-          "auth_type": "Authentifizierungstyp"
+          "server": "Exchange Server URL (e.g. mail.company.com)",
+          "username": "Username (e-mail or DOMAIN\\user)",
+          "password": "Password",
+          "verify_ssl": "Verify SSL certificate"
         }
       },
       "calendars": {
-        "title": "Kalender auswählen",
-        "description": "Wähle die Kalender aus, die synchronisiert werden sollen",
+        "title": "Select Calendars",
+        "description": "Select the calendars to synchronize",
         "data": {
-          "calendars": "Kalender"
+          "calendars": "Calendars"
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbindung zum Exchange Server fehlgeschlagen",
-      "invalid_auth": "Ungültige Anmeldedaten",
-      "no_calendars": "Keine Kalender gefunden",
-      "unknown": "Unbekannter Fehler"
+      "cannot_connect": "Failed to connect to Exchange server",
+      "invalid_auth": "Invalid credentials",
+      "no_calendars": "No calendars selected",
+      "unknown": "Unexpected error"
     },
     "abort": {
-      "already_configured": "Exchange Server bereits konfiguriert"
+      "already_configured": "Exchange server is already configured"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Exchange Kalender Einstellungen",
+        "title": "Exchange Calendar Settings",
         "data": {
-          "scan_interval": "Synchronisationsintervall (Minuten)"
+          "calendars": "Calendars",
+          "scan_interval": "Sync interval",
+          "sync_past_days": "Sync past events"
         }
       }
     }
